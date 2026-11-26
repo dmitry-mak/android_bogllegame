@@ -1,6 +1,5 @@
 package dmak.boggle.game.domain.usecase
 
-import dmak.boggle.game.domain.model.Board
 import dmak.boggle.game.domain.repository.DictionaryRepository
 import javax.inject.Inject
 

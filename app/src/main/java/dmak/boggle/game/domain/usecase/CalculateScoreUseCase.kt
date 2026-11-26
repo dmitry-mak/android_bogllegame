@@ -5,7 +5,7 @@ import javax.inject.Inject
 class CalculateScoreUseCase @Inject constructor() {
 
     private val lettersScore = mapOf(
-        'A' to 1,
+        'А' to 1,
         'Б' to 3,
         'В' to 1,
         'Г' to 3,

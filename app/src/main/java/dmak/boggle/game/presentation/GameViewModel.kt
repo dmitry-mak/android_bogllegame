@@ -95,7 +95,7 @@ class GameViewModel @Inject constructor(
             _state.update {
                 it.copy(
                     isGameOver = true,
-                    message = "Время вышло. Ваш результат: $(it.totalScore) очков"
+                    message = "Время вышло. Ваш результат: ${it.totalScore} очков"
                 )
             }
         }
