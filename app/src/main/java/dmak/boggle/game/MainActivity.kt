@@ -11,8 +11,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
 import dmak.boggle.game.presentation.GameScreen
+import dmak.boggle.game.presentation.results.ResultsScreen
+import dmak.boggle.game.presentation.start.StartScreen
 import dmak.boggle.game.ui.theme.BoggleGameTheme
 
 @AndroidEntryPoint
@@ -22,8 +27,37 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             BoggleGameTheme {
-                GameScreen()
+//                GameScreen()
+                AppNavigation()
             }
+        }
+    }
+}
+
+
+@Composable
+fun AppNavigation() {
+    val navController = rememberNavController()
+
+    NavHost(
+        navController = navController,
+        startDestination = "start"
+    ) {
+        composable("start") {
+            StartScreen(
+                onStartGame = { navController.navigate("game") },
+                onViewResults = { navController.navigate("results") }
+            )
+        }
+        composable("game") {
+            GameScreen(
+                onBack = { navController.popBackStack() }
+            )
+        }
+        composable("results") {
+            ResultsScreen(
+                onBack = { navController.popBackStack() }
+            )
         }
     }
 }

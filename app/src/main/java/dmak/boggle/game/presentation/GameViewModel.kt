@@ -3,6 +3,8 @@ package dmak.boggle.game.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dmak.boggle.game.domain.model.GameResult
+import dmak.boggle.game.domain.repository.GameResultsRepository
 import dmak.boggle.game.domain.usecase.CalculateScoreUseCase
 import dmak.boggle.game.domain.usecase.GenerateBoardUseCase
 import dmak.boggle.game.domain.usecase.ValidateWordUseCase
@@ -20,17 +22,18 @@ import javax.inject.Inject
 class GameViewModel @Inject constructor(
     private val generateBoard: GenerateBoardUseCase,
     private val validateWord: ValidateWordUseCase,
-    private val calculateScore: CalculateScoreUseCase
+    private val calculateScore: CalculateScoreUseCase,
+    private val gameResultsRepository: GameResultsRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(GameUiState())
     val state: StateFlow<GameUiState> = _state.asStateFlow()
+    private var timerJob: Job? = null
+
 
     init {
         startNewGame()
     }
-
-    private var timerJob: Job? = null
 
     fun onLetterClick(flatIndex: Int, letter: Char) {
         if (_state.value.isGameOver) return
@@ -92,10 +95,36 @@ class GameViewModel @Inject constructor(
                 delay(1000)
                 _state.update { it.copy(timeLeft = it.timeLeft - 1) }
             }
+            val finalScore = _state.value.totalScore
+            val finalWords = _state.value.usedWords.size
             _state.update {
                 it.copy(
                     isGameOver = true,
                     message = "Время вышло. Ваш результат: ${it.totalScore} очков"
+                )
+            }
+            if (finalScore > 0) {
+                gameResultsRepository.saveResults(
+                    GameResult(
+                        score = finalScore,
+                        wordsCount = finalWords,
+                        rules = "SIMPLE"
+                    )
+                )
+            }
+        }
+    }
+
+    private fun saveGameResult() {
+        val s = _state.value
+        if (s.totalScore > 0) {
+            viewModelScope.launch {
+                gameResultsRepository.saveResults(
+                    GameResult(
+                        score = s.totalScore,
+                        wordsCount = s.usedWords.size,
+                        rules = "SIMPLE"
+                    )
                 )
             }
         }
